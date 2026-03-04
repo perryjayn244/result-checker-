@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TSU Student Portal</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1a7e2c;
+            --secondary-color: #0d47a1;
+            --text-color: #333;
+            --bg-color: #f0f2f5;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .dark-mode {
+            --primary-color: #3949ab;
+            --secondary-color: #5c6bc0;
+            --text-color: #fff;
+            --bg-color: #121212;
+            --shadow-color: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: var(--bg-color);
+            color: var(--text-color);
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 100%;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-container {
+            max-width: 400px;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 20px;
+            background: var(--bg-color);
+            box-shadow: 20px 20px 60px var(--shadow-color),
+                       -20px -20px 60px rgba(255, 255, 255, 0.5);
+        }
+
+        .logo {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 40px;
+            display: block;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-color);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: var(--bg-color);
+            box-shadow: inset 5px 5px 10px var(--shadow-color),
+                       inset -5px -5px 10px rgba(255, 255, 255, 0.5);
+            color: var(--text-color);
+        }
+
+        .btn {
+            width: 100%; 
+            
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary-color);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 5px 5px 10px var(--shadow-color),
+                       -5px -5px 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .btn:hover {
+            background: var(--secondary-color);
+        }
+
+        .dashboard {
+            display: none;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 15px;
+            background: var(--bg-color);
+            box-shadow: 10px 10px 20px var(--shadow-color),
+                       -10px -10px 20px rgba(255, 255, 255, 0.5);
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .menu-item {
+            padding: 20px;
+            border-radius: 15px;
+            background: var(--bg-color);
+            box-shadow: 10px 10px 20px var(--shadow-color),
+                       -10px -10px 20px rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .menu-item i {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        .result-view {
+            display: none;
+            padding: 20px;
+            border-radius: 15px;
+            background: var(--bg-color);
+            box-shadow: 10px 10px 20px var(--shadow-color),
+                       -10px -10px 20px rgba(255, 255, 255, 0.5);
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px;
+            border-radius: 50%;
+            background: var(--bg-color);
+            box-shadow: 5px 5px 10px var(--shadow-color),
+                       -5px -5px 10px rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="theme-toggle" onclick="toggleTheme()">
+            <i class="fas fa-moon"></i>
+        </button>
+
+        <div class="login-container" id="loginForm">
+            <img src="path_to_logo" alt="TSU" class="logo">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="email" placeholder="Enter your email">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="Enter your password">
+            </div>
+            <button class="btn" onclick="login()">Login</button>
+        </div>
+
+        <div class="dashboard" id="dashboard">
+            <div class="header">
+                <h2>Welcome <span id="student">Student</span></h2>
+                <button class="btn" onclick="logout()">Logout</button>
+            </div>
+
+            <div class="menu-grid">
+                <div class="menu-item" onclick="showResult('test')">
+                    <i class="fas fa-tasks"></i>
+                    <h3>Test Results</h3>
+                </div>
+                <div class="menu-item" onclick="showResult('assignment')">
+                    <i class="fas fa-book"></i>
+                    <h3>Assignments</h3>
+                </div>
+                <div class="menu-item" onclick="showResult('exam')">
+                    <i class="fas fa-file-alt"></i>
+                    <h3>Exams</h3>
+                </div>
+                <div class="menu-item" onclick="showResult('presentation')">
+                    <i class="fas fa-presentation"></i>
+                    <h3>Presentations</h3>
+                </div>
+                <div class="menu-item" onclick="showResult('grades')">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>Grades</h3>
+                </div>
+                <div class="menu-item" onclick="showResult('gp')">
+                    <i class="fas fa-calculator"></i>
+                    <h3>GP/CGPA</h3>
+                </div>
+            </div>
+
+            <div class="result-view" id="resultView">
+                <!-- Results will be dynamically loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock student data
+        const studentData = {
+            email: 'student@tsu.edu.ng',
+            password: 'password123',
+            name: 'Nathaniel',
+            results: {
+                test: [
+                    { course: 'CMP405', score: 15, total: 20 },
+                    { course: 'CMP421', score: 18, total: 20 }
+                ],
+                assignment: [
+                    { course: 'CMP499', score: 8, total: 10 },
+                    { course: 'CMP399', score: 9, total: 10 }
+                ],
+                exam: [
+                    { course: 'CMP412', score: 65, total: 70 },
+                    { course: 'CMP401', score: 68, total: 70 }
+                ]
+            },
+            gpa: 4.2,
+            cgpa: 4.1
+        };
+
+        function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            if (email === studentData.email && password === studentData.password) {
+                document.getElementById('loginForm').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                document.getElementById('studentName').textContent = studentData.name;
+            } else {
+                alert('Invalid credentials');
+            }
+        }
+
+        function logout() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('email').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        function showResult(type) {
+            const resultView = document.getElementById('resultView');
+            resultView.style.display = 'block';
+            
+            let content = `<h2>${type.toUpperCase()} Results</h2><div class="results-container">`;
+            
+            if (type === 'gp') {
+                content += `
+                    <p>Current GPA: ${studentData.gpa}</p>
+                    <p>CGPA: ${studentData.cgpa}</p>
+                `;
+            } else if (studentData.results[type]) {
+                content += `<table style="width:100%; margin-top: 20px;">
+                    <tr>
+                        <th>Course</th>
+                        <th>Score</th>
+                        <th>Total</th>
+                    </tr>`;
+                
+                studentData.results[type].forEach(result => {
+                    content += `
+                        <tr>
+                            <td>${result.course}</td>
+                            <td>${result.score}</td>
+                            <td>${result.total}</td>
+                        </tr>
+                    `;
+                });
+                
+                content += '</table>';
+            }
+            
+            content += '</div>';
+            resultView.innerHTML = content;
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const icon = document.querySelector('.theme-toggle i');
+            icon.classList.toggle('fa-moon');
+            icon.classList.toggle('fa-sun');
+        }
+    </script>
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <!-- Previous head content remains the same -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+        <style>
+            /* Previous styles remain the same */
+    
+            .download-btn {
+                background: var(--primary-color);
+                color: white;
+                padding: 10px 20px;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                margin-top: 20px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                box-shadow: 5px 5px 10px var(--shadow-color),
+                           -5px -5px 10px rgba(255, 255, 255, 0.5);
+                transition: all 0.3s ease;
+            }
+    
+            .download-btn:hover {
+                background: var(--secondary-color);
+                transform: translateY(-2px);
+            }
+    
+            .download-btn i {
+                font-size: 16px;
+            }
+    
+            .result-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 20px;
+            }
+    
+            .result-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 20px;
+            }
+    
+            .result-table th,
+            .result-table td {
+                padding: 12px;
+                text-align: left;
+                border-bottom: 1px solid var(--shadow-color);
+            }
+    
+            .result-table th {
+                background: var(--primary-color);
+                color: white;
+            }
+    
+            .result-table tr:nth-child(even) {
+                background: rgba(0, 0, 0, 0.05);
+            }
+    
+            @media print {
+                .download-btn {
+                    display: none;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <!-- Previous body content remains the same until the showResult function -->
+    
+        <script>
+            // Previous script content remains the same
+    
+            function showResult(type) {
+                const resultView = document.getElementById('resultView');
+                resultView.style.display = 'block';
+                
+                let content = `
+                    <div class="result-header">
+                        <h2>${type.toUpperCase()} Results</h2>
+                        <button class="download-btn" onclick="downloadPDF('${type}')">
+                            <i class="fas fa-download"></i>
+                            Download PDF
+                        </button>
+                    </div>
+                    <div class="results-container">
+                `;
+                
+                if (type === 'gp') {
+                    content += `
+                        <table class="result-table">
+                            <tr>
+                                <th>Metric</th>
+                                <th>Value</th>
+                            </tr>
+                            <tr>
+                                <td>Current GPA</td>
+                                <td>${studentData.gpa}</td>
+                            </tr>
+                            <tr>
+                                <td>CGPA</td>
+                                <td>${studentData.cgpa}</td>
+                            </tr>
+                        </table>
+                    `;
+                } else if (studentData.results[type]) {
+                    content += `
+                        <table class="result-table">
+                            <tr>
+                                <th>Course</th>
+                                <th>Score</th>
+                                <th>Total</th>
+                                <th>Percentage</th>
+                            </tr>
+                    `;
+                    
+                    studentData.results[type].forEach(result => {
+                        const percentage = ((result.score / result.total) * 100).toFixed(2);
+                        content += `
+                            <tr>
+                                <td>${result.course}</td>
+                                <td>${result.score}</td>
+                                <td>${result.total}</td>
+                                <td>${percentage}%</td>
+                            </tr>
+                        `;
+                    });
+                    
+                    content += '</table>';
+                }
+                
+                content += '</div>';
+                resultView.innerHTML = content;
+            }
+    
+            function downloadPDF(type) {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+    
+                // Add university logo and header
+                doc.setFontSize(18);
+                doc.setTextColor(26, 35, 126);
+                doc.text('TARABA STATE UNIVERSITY', 105, 20, { align: 'center' });
+                
+                doc.setFontSize(14);
+                doc.setTextColor(0, 0, 0);
+                doc.text('Student Result Report', 105, 30, { align: 'center' });
+    
+                // Add student details
+                doc.setFontSize(12);
+                doc.text(`Student Name: ${studentData.name}`, 20, 45);
+                doc.text(`Date: ${new Date().toLocaleDateString()}`, 20, 52);
+                doc.text(`Result Type: ${type.toUpperCase()}`, 20, 59);
+    
+                // Add results table
+                if (type === 'gp') {
+                    const gpaData = [
+                        ['Current GPA', studentData.gpa.toString()],
+                        ['CGPA', studentData.cgpa.toString()]
+                    ];
+    
+                    doc.autoTable({
+                        startY: 70,
+                        head: [['Metric', 'Value']],
+                        body: gpaData,
+                        theme: 'grid',
+                        headStyles: {
+                            fillColor: [26, 35, 126],
+                            textColor: [255, 255, 255]
+                        }
+                    });
+                } else if (studentData.results[type]) {
+                    const resultData = studentData.results[type].map(result => {
+                        const percentage = ((result.score / result.total) * 100).toFixed(2);
+                        return [
+                            result.course,
+                            result.score.toString(),
+                            result.total.toString(),
+                            `${percentage}%`
+                        ];
+                    });
+    
+                    doc.autoTable({
+                        startY: 70,
+                        head: [['Course', 'Score', 'Total', 'Percentage']],
+                        body: resultData,
+                        theme: 'grid',
+                        headStyles: {
+                            fillColor: [26, 35, 126],
+                            textColor: [255, 255, 255]
+                        }
+                    });
+                }
+    
+                // Add footer
+                const pageCount = doc.internal.getNumberOfPages();
+                for (let i = 1; i <= pageCount; i++) {
+                    doc.setPage(i);
+                    doc.setFontSize(10);
+                    doc.text(`Page ${i} of ${pageCount}`, 105, doc.internal.pageSize.height - 10, { align: 'center' });
+                }
+    
+                // Add watermark
+                doc.setFontSize(40);
+                doc.setTextColor(230, 230, 230);
+                doc.text('TSU', 105, 140, { align: 'center', angle: 45 });
+    
+                // Save the PDF
+                doc.save(`TSU_${type}_results_${studentData.name.replace(' ', '_')}.pdf`);
+            }
+    
+            // Previous script content remains the same
+        </script>
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <!-- Previous head content remains the same -->
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+            <style>
+                /* Previous styles remain the same */
+        
+                .result-footer {
+                    margin-top: 30px;
+                    padding: 20px;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;w
+                    <border-top:> 1px solid var(--shadow-color)
+                }
+        
+                .verification-section {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    gap: 10px;
+                    padding: 20px;
+                    margin-top: 20px;
+                    background: rgba(var(--primary-color-rgb), 0.05);
+                    border-radius: 10px;
+                }
+        
+                .qr-container {
+                    background: white;
+                    padding: 10px;
+                    border-radius: 8px;
+                    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+                }
+        
+                .verification-text {
+                    font-size: 0.9em;
+                    color: var(--text-color);
+                    text-align: center;
+                    max-width: 300px;
+                }
+        
+                .verification-id {
+                    font-family: monospace;
+                    padding: 5px 10px;
+                    background: rgba(var(--primary-color-rgb), 0.1);
+                    border-radius: 4px;
+                    font-size: 0.9em;
+                }
+        
+                @media (max-width: 768px) {
+                    .result-footer {
+                        flex-direction: column;
+                        gap: 20px;
+                        text-align: center;
+                    }
+                }
+            </style>
+        </head>
+        <body>
+            <!-- Previous body content remains the same -->
+        
+            <script>
+                // Add this to your existing student data
+                const studentdata = {
+                    // ... previous data ...
+                    verificationId: generateVerificationId(),
+                };
+        
+                function generateVerificationId() {
+                    return 'TSU-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+                }
+        
+                function generateVerificationURL(type, verificationId) {
+                    // In production, this would be your actual verification URL
+                    return `https://tsu.edu.ng/verify/${verificationId}`;
+                }
+        
+                function createQRCode(container, url) {
+                    container.innerHTML = '';
+                    new QRCode(container, {
+                        text: url,
+                        width: 128,
+                        height: 128,
+                        colorDark: "#000000",
+                        colorLight: "#ffffff",
+                        correctLevel: QRCode.CorrectLevel.H
+                    };
+                }
+        
+                function showResult(type) {
+                    const resultView = document.getElementById('resultView');
+                    resultView.style.display = 'block';
+                    
+                    const verificationUrl = generateVerificationURL(type, studentData.verificationId);
+                    
+                    let content = `
+                        <div class="result-header">
+                            <h2>${type.toUpperCase()} Results</h2>
+                            <button class="download-btn" onclick="downloadPDF('${type}')">
+                                <i class="fas fa-download"></i>
+                                Download PDF
+                            </button>
+                        </div>
+                        <div class="results-container">
+                    `;
+                    
+                    // Previous result content generation remains the same
+                    if (type === 'gp') {
+                        // ... GP content ...
+                    } else if (studentData.results[type]) {
+                        // ... Results table content ...
+                    }
+                    
+                    content += `
+                        </div>
+                        <div class="verification-section">
+                            <h3>Result Verification</h3>
+                            <div class="qr-container" id="qrCode"></div>
+                            <div class="verification-text">
+                                <p>Scan this QR code to verify the authenticity of this result</p>
+                                <p>Verification ID: <span class="verification-id">${studentData.verificationId}</span></p>
+                            </div>
+                        </div>
+                    `;
+                    
+                    resultView.innerHTML = content;
+                    
+                    // Generate QR code after content is added to DOM
+                    createQRCode(document.getElementById('qrCode'), verificationUrl);
+                }
+        
+                function downloadPDF(type) {
+                    const { jsPDF } = window.jspdf;
+                    const doc = new jsPDF();
+                    const verificationUrl = generateVerificationURL(type, studentData.verificationId);
+        
+                    // Add university logo and header
+                    doc.setFontSize(18);
+                    doc.setTextColor(26, 35, 126);
+                    doc.text('TARABA STATE UNIVERSITY', 105, 20, { align: 'center' });
+                    
+                    doc.setFontSize(14);
+                    doc.setTextColor(0, 0, 0);
+                    doc.text('Student Result Report', 105, 30, { align: 'center' });
+        
+                    // Add student details
+                    doc.setFontSize(12);
+                    doc.text(`Student Name: ${studentData.name}`, 20, 45);
+                    doc.text(`Date: ${new Date().toLocaleDateString()}`, 20, 52);
+                    doc.text(`Result Type: ${type.toUpperCase()}`, 20, 59);
+                    doc.text(`Verification ID: ${studentData.verificationId}`, 20, 66);
+        
+                    // Add results table
+                    let startY = 75;
+                    if (type === 'gp') {
+                        const gpaData = [
+                            ['Current GPA', studentData.gpa.toString()],
+                            ['CGPA', studentData.cgpa.toString()]
+                        ];
+        
+                        doc.autoTable({
+                            startY: startY,
+                            head: [['Metric', 'Value']],
+                            body: gpaData,
+                            theme: 'grid',
+                            headStyles: {
+                                fillColor: [26, 35, 126],
+                                textColor: [255, 255, 255]
+                            }
+                        });
+                    } else if (studentData.results[type]) {
+                        const resultData = studentData.results[type].map(result => {
+                            const percentage = ((result.score / result.total) * 100).toFixed(2);
+                            return [
+                                result.course,
+                                result.score.toString(),
+                                result.total.toString(),
+                                `${percentage}%`
+                            ];
+                        });
+        
+                        doc.autoTable({
+                            startY: startY,
+                            head: [['Course', 'Score', 'Total', 'Percentage']],
+                            body: resultData,
+                            theme: 'grid',
+                            headStyles: {
+                                fillColor: [26, 35, 126],
+                                textColor: [255, 255, 255]
+                            }
+                        });
+                    }
+        
+                    // Add QR Code
+                    // Convert QR code canvas to image data
+                    const qrCanvas = document.querySelector('#qrCode canvas');
+                    const qrImageData = qrCanvas.toDataURL('image/jpeg', 1.0);
+        
+                    // Add verification section
+                    const finalY = doc.previousAutoTable.finalY || startY;
+                    doc.addImage(qrImageData, 'JPEG', 20, finalY + 20, 40, 40);
+                    
+                    doc.setFontSize(10);
+                    doc.text('Scan to verify result authenticity', 70, finalY + 35);
+                    doc.text(`Verification URL: ${verificationUrl}`, 70, finalY + 42);
+        
+                    // Add footer with page numbers
+                    const pageCount = doc.internal.getNumberOfPages();
+                    for (let i = 1; i <= pageCount; i++) {
+                        doc.setPage(i);
+                        doc.setFontSize(10);
+                        doc.text(`Page ${i} of ${pageCount}`, 105, doc.internal.pageSize.height - 10, { align: 'center' });
+                    }
+        
+                    // Add watermark
+                    doc.setFontSize(40);
+                    doc.setTextColor(230, 230, 230);
+                    doc.text('TSU', 105, 140, { align: 'center', angle: 45 });
+        
+                    // Save the PDF
+                    doc.save(`TSU_${type}_results_${studentData.name.replace(' ', '_')}.pdf`);
+                }
+        
+                // Previous script content remains the same
+            </script>
+        </body>
+        </html>
+    </body>
+    </html>
+</body>
+</html>
